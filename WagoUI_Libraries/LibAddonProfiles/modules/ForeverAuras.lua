@@ -74,7 +74,7 @@ local m = {
     if not profileStringA or not profileStringB then return false end
     local dataA, dataB = call("DecodeAuraString", profileStringA), call("DecodeAuraString", profileStringB)
     if not dataA or not dataB then return false end
-    return private:DeepCompareAsync(dataA, dataB)
+    return private:DeepCompareAsync(private:WithoutAuraClientStamps(dataA), private:WithoutAuraClientStamps(dataB))
   end,
 }
 
