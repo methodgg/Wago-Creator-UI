@@ -143,6 +143,23 @@ function private:DeepCompareAsync(tbl1, tbl2, ignoredKeys, debug)
   return false
 end
 
+-- A WeakAuras or ForeverAuras export stamps the running addon version and game build, so every addon update or game
+-- patch would change every aura. The addon warns on import only when the major build differs, so that part still
+-- counts. Changes the decoded export in place and returns it.
+---@param transmit table
+---@return table transmit
+function private:WithoutAuraClientStamps(transmit)
+  transmit.s = nil
+  local function keepMajorBuild(aura)
+    if type(aura) == "table" and type(aura.tocversion) == "number" then
+      aura.tocversion = math.floor(aura.tocversion / 10000)
+    end
+  end
+  keepMajorBuild(transmit.d)
+  for _, child in ipairs(transmit.c or {}) do keepMajorBuild(child) end
+  return transmit
+end
+
 ---@param configForLS table | nil
 ---@param inTable table
 ---@return string serialized
